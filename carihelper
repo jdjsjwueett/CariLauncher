@@ -1,0 +1,76 @@
+package com.carihelper;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+import net.minecraft.client.option.KeyBinding;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import org.lwjgl.glfw.GLFW;
+
+public class CariHelper implements ClientModInitializer {
+
+    private static KeyBinding openMenu;
+
+    @Override
+    public void onInitializeClient() {
+        openMenu = KeyBindingHelper.registerKeyBinding(
+            new KeyBinding(
+                "key.carihelper.menu",
+                GLFW.GLFW_KEY_0,
+                "category.carihelper"
+            )
+        );
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openMenu.wasPressed()) {
+                client.setScreen(new CariScreen());
+            }
+        });
+    }
+
+    public static class CariScreen extends Screen {
+
+        protected CariScreen() {
+            super(Text.literal("CariHelper"));
+        }
+
+        @Override
+        public void render(DrawContext context, int mouseX,
+                           int mouseY, float delta) {
+
+            renderBackground(context, mouseX, mouseY, delta);
+
+            int x = width / 2 - 130;
+            int y = height / 2 - 100;
+
+            context.fill(x, y, x + 260, y + 200, 0xEE101010);
+            context.fill(x, y, x + 260, y + 35, 0xFFB00020);
+
+            context.drawText(textRenderer,
+                "CARIHELPER", x + 12, y + 13, 0xFFFFFFFF, false);
+
+            context.drawText(textRenderer,
+                "Optimization", x + 15, y + 60, 0xFFFFFFFF, false);
+
+            context.drawText(textRenderer,
+                "Visuals", x + 15, y + 95, 0xFFFFFFFF, false);
+
+            context.drawText(textRenderer,
+                "FT Helper", x + 15, y + 130, 0xFFFFFFFF, false);
+
+            context.drawText(textRenderer,
+                "Press ESC to close", x + 15, y + 175,
+                0xFFAAAAAA, false);
+
+            super.render(context, mouseX, mouseY, delta);
+        }
+
+        @Override
+        public boolean shouldPause() {
+            return false;
+        }
+    }
+}
